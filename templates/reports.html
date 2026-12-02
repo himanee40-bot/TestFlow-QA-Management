@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+
+{% block title %}Reports & PDF Export | QA Dashboard{% endblock %}
+{% block page_header %}Quality Reports & PDF Export Console (QA Manager Only){% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h4 class="fw-bold mb-1">STQA Quality & Test Summary Reports</h4>
+        <p class="text-muted mb-0">Generate comprehensive test summaries, manual vs automated metrics, defect logs, and export PDF reports.</p>
+    </div>
+
+    <!-- Export PDF Button -->
+    <a href="{{ url_for('routes.export_pdf', project_id=selected_project.project_id if selected_project else '') }}" class="btn btn-danger shadow-sm fw-bold">
+        <i class="bi bi-file-earmark-pdf-fill me-1"></i> Export Professional PDF Report
+    </a>
+</div>
+
+<!-- Project Filter Selector -->
+<div class="card shadow-sm border-0 mb-4 rounded-3">
+    <div class="card-body p-3">
+        <form method="GET" action="{{ url_for('routes.reports') }}" class="row g-2 align-items-center">
+            <div class="col-md-8">
+                <label for="project_id" class="form-label fw-semibold mb-0">Select Target Project for Specific Report Scope:</label>
+            </div>
+            <div class="col-md-3">
+                <select name="project_id" id="project_id" class="form-select">
+                    <option value="">-- All Projects System-Wide --</option>
+                    {% for p in projects %}
+                    <option value="{{ p.project_id }}" {% if selected_project and selected_project.project_id == p.project_id %}selected{% endif %}>
+                        {{ p.project_name }} ({{ p.formatted_id }})
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-1">
+                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-search"></i></button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Summary KPI Cards: Manual vs Automated -->
+<div class="row g-3 mb-4">
+    <!-- Manual Metrics -->
+    <div class="col-md-6">
+        <div class="card p-3 border-0 shadow-sm border-start border-4 border-secondary rounded-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="fw-bold text-dark mb-0"><i class="bi bi-hand-index me-1"></i>Manual Testing Summary</h6>
+                <span class="badge bg-secondary">Pass Rate: {{ manual_pass_rate }}%</span>
+            </div>
+            <div class="row text-center g-2 mt-1">
+                <div class="col-4 border-end">
+                    <span class="text-muted fs-7 text-uppercase">Total</span>
+                    <h4 class="fw-bold mb-0">{{ total_manual }}</h4>
+                </div>
+                <div class="col-4 border-end">
+                    <span class="text-muted fs-7 text-uppercase">Passed</span>
+                    <h4 class="fw-bold text-success mb-0">{{ passed_manual }}</h4>
+                </div>
+                <div class="col-4">
+                    <span class="text-muted fs-7 text-uppercase">Failed</span>
+                    <h4 class="fw-bold text-danger mb-0">{{ failed_manual }}</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Automated Metrics -->
+    <div class="col-md-6">
+        <div class="card p-3 border-0 shadow-sm border-start border-4 border-primary rounded-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="fw-bold text-primary mb-0"><i class="bi bi-robot me-1"></i>Automated Testing Summary (Selenium)</h6>
+                <span class="badge bg-primary">Pass Rate: {{ auto_pass_rate }}%</span>
+            </div>
+            <div class="row text-center g-2 mt-1">
+                <div class="col-4 border-end">
+                    <span class="text-muted fs-7 text-uppercase">Total</span>
+                    <h4 class="fw-bold mb-0">{{ total_auto }}</h4>
+                </div>
+                <div class="col-4 border-end">
+                    <span class="text-muted fs-7 text-uppercase">Passed</span>
+                    <h4 class="fw-bold text-success mb-0">{{ passed_auto }}</h4>
+                </div>
+                <div class="col-4">
+                    <span class="text-muted fs-7 text-uppercase">Failed</span>
+                    <h4 class="fw-bold text-danger mb-0">{{ failed_auto }}</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Detailed Test Cases Summary Table -->
+<div class="card shadow-sm border-0 mb-4 rounded-3">
+    <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+        <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-table me-2"></i>Test Cases Execution Matrix</h6>
+        <span class="badge bg-light text-dark border">Scope: {{ selected_project.project_name if selected_project else 'All Projects' }}</span>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Test ID</th>
+                        <th>Type</th>
+                        <th>Project</th>
+                        <th>Module</th>
+                        <th>Title</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for tc in test_cases %}
+                    <tr>
+                        <td><span class="fw-bold text-dark">{{ tc.test_id_code }}</span></td>
+                        <td>
+                            {% if tc.execution_type == 'Automated' %}
+                            <span class="badge bg-primary-subtle text-primary border"><i class="bi bi-robot me-1"></i>Automated</span>
+                            {% else %}
+                            <span class="badge bg-light text-dark border"><i class="bi bi-hand-index me-1"></i>Manual</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ tc.project.project_name }}</td>
+                        <td><span class="badge bg-light text-dark border">{{ tc.module or 'General' }}</span></td>
+                        <td><span class="fw-semibold text-dark">{{ tc.title }}</span></td>
+                        <td>
+                            <span class="badge 
+                                {% if tc.priority == 'Critical' %}badge-critical
+                                {% elif tc.priority == 'High' %}badge-high
+                                {% elif tc.priority == 'Medium' %}badge-medium
+                                {% else %}badge-low{% endif %}">
+                                {{ tc.priority }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge 
+                                {% if tc.status == 'Passed' %}badge-pass
+                                {% elif tc.status == 'Failed' %}badge-fail
+                                {% elif tc.status == 'Blocked' %}badge-blocked
+                                {% else %}badge-not-executed{% endif %}">
+                                {% if tc.status == 'Passed' %}✓ PASSED
+                                {% elif tc.status == 'Failed' %}✕ FAILED
+                                {% elif tc.status == 'Blocked' %}⚠ BLOCKED
+                                {% else %}⏳ NOT EXECUTED{% endif %}
+                            </span>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center py-4 text-muted">No test cases found for report scope.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Defect Summary Breakdown -->
+<div class="card shadow-sm border-0 rounded-3">
+    <div class="card-header bg-white py-3 border-bottom">
+        <h6 class="fw-bold mb-0 text-danger"><i class="bi bi-bug me-2"></i>Defects & Bug Status Report</h6>
+    </div>
+    <div class="card-body p-4">
+        <div class="row text-center g-3">
+            <div class="col-md-3 border-end">
+                <span class="text-muted fs-7 text-uppercase">Total Bugs Logged</span>
+                <h3 class="fw-bold text-dark mb-0">{{ total_bugs }}</h3>
+            </div>
+            <div class="col-md-3 border-end">
+                <span class="text-muted fs-7 text-uppercase">Active / Open Bugs</span>
+                <h3 class="fw-bold text-danger mb-0">{{ open_bugs }}</h3>
+            </div>
+            <div class="col-md-3 border-end">
+                <span class="text-muted fs-7 text-uppercase">Fixed (Pending Retest)</span>
+                <h3 class="fw-bold text-info mb-0">{{ fixed_bugs }}</h3>
+            </div>
+            <div class="col-md-3">
+                <span class="text-muted fs-7 text-uppercase">Closed / Verified</span>
+                <h3 class="fw-bold text-success mb-0">{{ closed_bugs }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

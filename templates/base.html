@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}QA Dashboard | Software Testing and Automation Console{% endblock %}</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <div class="d-flex" id="wrapper">
+        {% if current_user.is_authenticated %}
+        <!-- Sidebar Navigation -->
+        <div id="sidebar-wrapper">
+            <div class="sidebar-heading d-flex align-items-center gap-2">
+                <i class="bi bi-shield-check fs-4"></i>
+                <span>QA Dashboard</span>
+            </div>
+            <div class="px-3 py-2 text-uppercase text-secondary fs-7 fw-semibold" style="font-size: 0.7rem; letter-spacing: 1px;">Navigation</div>
+            <div class="list-group list-group-flush">
+                <a href="{{ url_for('routes.dashboard') }}" class="list-group-item-sidebar {% if request.endpoint == 'routes.dashboard' %}active{% endif %}">
+                    <i class="bi bi-grid-1x2"></i> Dashboard
+                </a>
+
+                {% if current_user.role in ['QA Manager', 'Tester'] %}
+                <a href="{{ url_for('routes.projects') }}" class="list-group-item-sidebar {% if 'projects' in request.endpoint %}active{% endif %}">
+                    <i class="bi bi-folder2-open"></i> Projects
+                </a>
+                <a href="{{ url_for('routes.testcases') }}" class="list-group-item-sidebar {% if 'testcase' in request.endpoint %}active{% endif %}">
+                    <i class="bi bi-card-checklist"></i> Test Cases
+                </a>
+                <a href="{{ url_for('routes.automation_dashboard') }}" class="list-group-item-sidebar {% if request.endpoint == 'routes.automation_dashboard' %}active{% endif %}">
+                    <i class="bi bi-robot"></i> Automation Testing
+                </a>
+                <a href="{{ url_for('routes.execution_history') }}" class="list-group-item-sidebar {% if 'execution' in request.endpoint or request.endpoint == 'routes.execute_testcase' %}active{% endif %}">
+                    <i class="bi bi-play-circle"></i> Execution History
+                </a>
+                <a href="{{ url_for('routes.bugs') }}" class="list-group-item-sidebar {% if 'bug' in request.endpoint and request.endpoint != 'routes.bug_fixer_dashboard' %}active{% endif %}">
+                    <i class="bi bi-bug"></i> Bugs & Defects
+                </a>
+                {% endif %}
+
+                {% if current_user.role in ['Bug Fixer', 'QA Manager'] %}
+                <a href="{{ url_for('routes.bug_fixer_dashboard') }}" class="list-group-item-sidebar {% if request.endpoint == 'routes.bug_fixer_dashboard' %}active{% endif %}">
+                    <i class="bi bi-tools"></i> Assigned Bugs
+                </a>
+                {% endif %}
+
+                {% if current_user.role == 'QA Manager' %}
+                <a href="{{ url_for('routes.reports') }}" class="list-group-item-sidebar {% if request.endpoint == 'routes.reports' %}active{% endif %}">
+                    <i class="bi bi-file-earmark-bar-graph"></i> Reports
+                </a>
+                <a href="{{ url_for('routes.analytics') }}" class="list-group-item-sidebar {% if request.endpoint == 'routes.analytics' %}active{% endif %}">
+                    <i class="bi bi-pie-chart"></i> Analytics
+                </a>
+                <div class="px-3 py-2 text-uppercase text-secondary mt-3 fs-7 fw-semibold" style="font-size: 0.7rem; letter-spacing: 1px;">QA Manager</div>
+                <a href="{{ url_for('routes.users') }}" class="list-group-item-sidebar {% if request.endpoint == 'routes.users' %}active{% endif %}">
+                    <i class="bi bi-people"></i> User Management
+                </a>
+                {% endif %}
+            </div>
+
+            <div class="p-3 mt-auto border-top border-secondary text-light">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width:36px; height:36px;">
+                        {{ current_user.username[0]|upper }}
+                    </div>
+                    <div class="overflow-hidden">
+                        <div class="fw-bold text-truncate fs-6" style="color: #e2e8f0;">{{ current_user.username }}</div>
+                        <span class="badge 
+                            {% if current_user.role == 'QA Manager' %}bg-danger
+                            {% elif current_user.role == 'Tester' %}bg-info text-dark
+                            {% else %}bg-warning text-dark{% endif %}" style="font-size:0.65rem;">
+                            {{ current_user.role }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Page Content Wrapper -->
+        <div id="page-content-wrapper" class="flex-grow-1 d-flex flex-column min-vh-100">
+            {% if current_user.is_authenticated %}
+            <!-- Top Navbar -->
+            <nav class="navbar navbar-expand-lg top-navbar px-4 py-2">
+                <div class="container-fluid p-0">
+                    <span class="navbar-text fw-bold text-dark fs-5">
+                        {% block page_header %}Software QA Management Console{% endblock %}
+                    </span>
+                    <div class="d-flex align-items-center gap-3">
+                        <a href="/demo-login" target="_blank" class="btn btn-outline-secondary btn-sm" title="Open Demo Login Target">
+                            <i class="bi bi-box-arrow-up-right me-1"></i> Demo Target App
+                        </a>
+                        <span class="badge bg-light text-dark border"><i class="bi bi-clock"></i> {{ datetime.utcnow().strftime('%Y-%m-%d') }}</span>
+                        <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-danger btn-sm">
+                            <i class="bi bi-box-arrow-right"></i> Logout
+                        </a>
+                    </div>
+                </div>
+            </nav>
+            {% endif %}
+
+            <!-- Main Container -->
+            <main class="container-fluid px-4 py-4 flex-grow-1">
+                <!-- Flash Messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm fw-medium" role="alert">
+                                <i class="bi {% if category == 'success' %}bi-check-circle-fill text-success{% elif category == 'danger' %}bi-x-circle-fill text-danger{% elif category == 'warning' %}bi-exclamation-triangle-fill text-warning{% else %}bi-info-circle-fill text-info{% endif %} me-2"></i>
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                {% block content %}{% endblock %}
+            </main>
+
+            <!-- Footer -->
+            <footer class="footer mt-auto py-3 bg-white border-top text-center text-muted fs-7">
+                <div class="container">
+                    <span>Software Testing and Automation Dashboard &copy; STQA Software Engineering Project</span>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

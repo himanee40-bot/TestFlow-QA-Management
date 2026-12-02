@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}Log New Bug | QA Dashboard{% endblock %}
+{% block page_header %}Create Defect Report{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{{ url_for('routes.bugs') }}" class="text-decoration-none text-muted fs-7">
+        <i class="bi bi-arrow-left me-1"></i> Back to Bugs Directory
+    </a>
+</div>
+
+<div class="card shadow-sm border-0 rounded-3">
+    <div class="card-body p-4">
+        <form method="POST" action="{{ url_for('routes.new_bug') }}">
+            {% if prefilled_tc %}
+            <input type="hidden" name="test_id" value="{{ prefilled_tc.id }}">
+            <input type="hidden" name="project_id" value="{{ prefilled_tc.project_id }}">
+            <input type="hidden" name="source" value="{% if prefilled_tc.execution_type == 'Automated' %}Automated Testing{% else %}Manual Testing{% endif %}">
+            <div class="alert alert-info border-info d-flex align-items-center gap-2 mb-4">
+                <i class="bi bi-link-45deg fs-4"></i>
+                <div>
+                    <strong>Pre-filled from Failed Test:</strong> {{ prefilled_tc.test_id_code }} — {{ prefilled_tc.title }} (Project: {{ prefilled_tc.project.project_name }})
+                    <span class="badge bg-primary ms-2">{{ prefilled_tc.execution_type }} Testing</span>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="row g-3">
+                <!-- Target Project -->
+                <div class="col-md-6">
+                    <label for="project_id" class="form-label fw-semibold">Target Project <span class="text-danger">*</span></label>
+                    <select class="form-select" id="project_id" name="project_id" {% if prefilled_tc %}disabled{% endif %} required>
+                        <option value="">Select Project...</option>
+                        {% for p in projects %}
+                        <option value="{{ p.project_id }}" {% if prefilled_tc and prefilled_tc.project_id == p.project_id %}selected{% endif %}>
+                            {{ p.project_name }} ({{ p.formatted_id }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Bug Source -->
+                <div class="col-md-6">
+                    <label for="source" class="form-label fw-semibold">Defect Origin Source</label>
+                    <select class="form-select" id="source" name="source" {% if prefilled_tc %}disabled{% endif %}>
+                        <option value="Manual Testing" {% if not prefilled_tc or prefilled_tc.execution_type == 'Manual' %}selected{% endif %}>Manual Testing</option>
+                        <option value="Automated Testing" {% if prefilled_tc and prefilled_tc.execution_type == 'Automated' %}selected{% endif %}>Automated Testing (Selenium)</option>
+                    </select>
+                </div>
+
+                <!-- Bug Title -->
+                <div class="col-12">
+                    <label for="title" class="form-label fw-semibold">Bug Summary / Title <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="title" name="title" 
+                           value="{% if prefilled_tc %}Defect in {{ prefilled_tc.test_id_code }}: {{ prefilled_tc.title }}{% endif %}" 
+                           placeholder="Concise summary of the defect..." required>
+                </div>
+
+                <!-- Severity & Priority -->
+                <div class="col-md-3">
+                    <label for="severity" class="form-label fw-semibold">Severity</label>
+                    <select class="form-select" id="severity" name="severity">
+                        <option value="Critical">Critical</option>
+                        <option value="High">High</option>
+                        <option value="Medium" selected>Medium</option>
+                        <option value="Low">Low</option>
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label for="priority" class="form-label fw-semibold">Priority</label>
+                    <select class="form-select" id="priority" name="priority">
+                        <option value="Critical">Critical</option>
+                        <option value="High">High</option>
+                        <option value="Medium" selected>Medium</option>
+                        <option value="Low">Low</option>
+                    </select>
+                </div>
+
+                <!-- Assign To Developer / Fixer -->
+                <div class="col-md-6">
+                    <label for="assigned_to" class="form-label fw-semibold">Assign to Bug Fixer / Developer</label>
+                    <select class="form-select" id="assigned_to" name="assigned_to">
+                        <option value="">-- Unassigned (OPEN) --</option>
+                        {% for f in fixers %}
+                        <option value="{{ f.id }}">{{ f.username }} ({{ f.role }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Description -->
+                <div class="col-12">
+                    <label for="description" class="form-label fw-semibold">Detailed Description</label>
+                    <textarea class="form-control" id="description" name="description" rows="2" placeholder="Provide background context of the defect...">{% if prefilled_tc %}{{ prefilled_tc.description or '' }}{% endif %}</textarea>
+                </div>
+
+                <!-- Steps to Reproduce -->
+                <div class="col-md-6">
+                    <label for="steps_to_reproduce" class="form-label fw-semibold">Steps to Reproduce</label>
+                    <textarea class="form-control" id="steps_to_reproduce" name="steps_to_reproduce" rows="3" placeholder="1. Go to URL&#10;2. Input data&#10;3. Click Button">{% if prefilled_tc %}{{ prefilled_tc.test_steps }}{% endif %}</textarea>
+                </div>
+
+                <!-- Expected vs Actual Result -->
+                <div class="col-md-3">
+                    <label for="expected_result" class="form-label fw-semibold">Expected Result</label>
+                    <textarea class="form-control" id="expected_result" name="expected_result" rows="3">{% if prefilled_tc %}{{ prefilled_tc.expected_result }}{% endif %}</textarea>
+                </div>
+
+                <div class="col-md-3">
+                    <label for="actual_result" class="form-label fw-semibold">Actual Result Observed</label>
+                    <textarea class="form-control" id="actual_result" name="actual_result" rows="3">{% if prefilled_tc %}{{ prefilled_tc.actual_result or '' }}{% endif %}</textarea>
+                </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-top d-flex justify-content-end gap-2">
+                <a href="{{ url_for('routes.bugs') }}" class="btn btn-light">Cancel</a>
+                <button type="submit" class="btn btn-danger px-4 fw-semibold">
+                    <i class="bi bi-bug-fill me-1"></i> Submit Defect Report
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

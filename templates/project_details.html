@@ -1,0 +1,615 @@
+{% extends "base.html" %}
+
+{% block title %}{{ project.project_name }} | QA Dashboard{% endblock %}
+{% block page_header %}Project Details: {{ project.project_name }}{% endblock %}
+
+{% block content %}
+
+<!-- Back Button -->
+<div class="mb-4">
+    <a href="{{ url_for('routes.projects') }}"
+       class="text-decoration-none text-dark">
+        <i class="bi bi-arrow-left me-1"></i>
+        Back to Projects
+    </a>
+</div>
+
+
+<!-- PROJECT HEADER -->
+<div class="card shadow-sm border-0 rounded-3 mb-4">
+
+    <div class="card-body p-4">
+
+        <div class="d-flex justify-content-between align-items-start">
+
+            <div>
+
+                <!-- Project ID + Status + Created Date -->
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+
+                    <span class="badge bg-light text-primary border fw-bold">
+                        {{ project.formatted_id }}
+                    </span>
+
+                    <span class="badge
+                        {% if project.status == 'Active' %}
+                            bg-success
+                        {% elif project.status == 'Completed' %}
+                            bg-info text-dark
+                        {% else %}
+                            bg-warning text-dark
+                        {% endif %}">
+
+                        {{ project.status }}
+
+                    </span>
+
+                    {% if project.created_at %}
+                    <span class="text-muted">
+                        <i class="bi bi-calendar3 me-1"></i>
+                        Created {{ project.created_at.strftime('%Y-%m-%d') }}
+                    </span>
+                    {% endif %}
+
+                </div>
+
+
+                <!-- Project Name -->
+                <h2 class="fw-bold mb-2">
+                    {{ project.project_name }}
+                </h2>
+
+
+                <!-- Description -->
+                <p class="text-muted mb-0 fs-5">
+                    {{ project.description or 'No description provided.' }}
+                </p>
+
+            </div>
+
+
+            <!-- EDIT PROJECT - ADMIN ONLY -->
+            {% if current_user.role == 'QA Manager' %}
+
+            <div>
+                <a href="{{ url_for(
+                    'routes.edit_project',
+                    project_id=project.project_id
+                ) }}"
+                   class="btn btn-outline-primary">
+
+                    <i class="bi bi-pencil me-1"></i>
+                    Edit Project
+
+                </a>
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- PROJECT STATISTICS -->
+<div class="card shadow-sm border-0 rounded-3 mb-4">
+
+    <div class="card-body p-4">
+
+        <div class="row text-center">
+
+            <!-- TOTAL TEST CASES -->
+            <div class="col-md-3 border-end">
+
+                <div class="text-muted fw-semibold text-uppercase">
+                    Total Test Cases
+                </div>
+
+                <div class="fs-2 fw-bold mt-1">
+                    {{ testcases|length }}
+                </div>
+
+            </div>
+
+
+            <!-- PASSED -->
+            <div class="col-md-3 border-end">
+
+                <div class="text-muted fw-semibold text-uppercase">
+                    Passed
+                </div>
+
+                <div class="fs-2 fw-bold text-success mt-1">
+
+                    {{ testcases
+                       |selectattr('status', 'equalto', 'Passed')
+                       |list
+                       |length }}
+
+                </div>
+
+            </div>
+
+
+            <!-- FAILED -->
+            <div class="col-md-3 border-end">
+
+                <div class="text-muted fw-semibold text-uppercase">
+                    Failed
+                </div>
+
+                <div class="fs-2 fw-bold text-danger mt-1">
+
+                    {{ testcases
+                       |selectattr('status', 'equalto', 'Failed')
+                       |list
+                       |length }}
+
+                </div>
+
+            </div>
+
+
+            <!-- PASS RATE -->
+            <div class="col-md-3">
+
+                <div class="text-muted fw-semibold text-uppercase">
+                    Pass Rate
+                </div>
+
+                <div class="fs-2 fw-bold text-primary mt-1">
+
+                    {% set total = testcases|length %}
+                    {% set passed = testcases
+                        |selectattr('status', 'equalto', 'Passed')
+                        |list
+                        |length %}
+
+                    {% if total > 0 %}
+                        {{ ((passed / total) * 100)|round(1) }}%
+                    {% else %}
+                        0.0%
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- TEST CASES + BUGS -->
+<div class="card shadow-sm border-0 rounded-3">
+
+    <!-- TABS -->
+    <div class="card-header bg-white border-bottom-0 pt-3 px-3">
+
+        <ul class="nav nav-tabs card-header-tabs">
+
+            <li class="nav-item">
+
+                <a class="nav-link active"
+                   href="#testCases"
+                   data-bs-toggle="tab">
+
+                    <i class="bi bi-card-checklist me-1"></i>
+                    Test Cases ({{ testcases|length }})
+
+                </a>
+
+            </li>
+
+
+            <li class="nav-item">
+
+                <a class="nav-link text-danger"
+                   href="#bugs"
+                   data-bs-toggle="tab">
+
+                    <i class="bi bi-bug me-1"></i>
+                    Bugs & Defects ({{ bugs|length }})
+
+                </a>
+
+            </li>
+
+        </ul>
+
+    </div>
+
+
+    <div class="card-body p-0">
+
+        <div class="tab-content">
+
+
+            <!-- ================================================= -->
+            <!-- TEST CASES TAB -->
+            <!-- ================================================= -->
+
+            <div class="tab-pane fade show active"
+                 id="testCases">
+
+                <!-- Section Header -->
+                <div class="d-flex justify-content-between align-items-center p-3 border-bottom">
+
+                    <h6 class="fw-bold mb-0">
+                        TEST SUITE CASES
+                    </h6>
+
+
+                    <!-- ADD TEST CASE - ADMIN ONLY -->
+                    {% if current_user.role == 'QA Manager' %}
+
+                    <a href="{{ url_for(
+                        'routes.new_testcase',
+                        project_id=project.project_id
+                    ) }}"
+                       class="btn btn-primary">
+
+                        <i class="bi bi-plus-lg me-1"></i>
+                        Add Test Case
+
+                    </a>
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- Test Cases Table -->
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle mb-0">
+
+                        <thead class="table-light">
+
+                            <tr>
+                                <th>Test ID</th>
+                                <th>Title</th>
+                                <th>Module</th>
+                                <th>Priority</th>
+                                <th>Status</th>
+                                <th class="text-end pe-3">Actions</th>
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+                            {% for tc in testcases %}
+
+                            <tr>
+
+                                <!-- Test ID -->
+                                <td>
+
+                                    <span class="fw-bold">
+                                        {{ tc.test_id_code }}
+                                    </span>
+
+                                </td>
+
+
+                                <!-- Title -->
+                                <td>
+
+                                    <div class="fw-semibold">
+                                        {{ tc.title }}
+                                    </div>
+
+                                    {% if tc.description %}
+                                    <small class="text-muted">
+                                        {{ tc.description }}
+                                    </small>
+                                    {% endif %}
+
+                                </td>
+
+
+                                <!-- Module -->
+                                <td>
+
+                                    <span class="badge bg-light text-dark border">
+                                        {{ tc.module or 'General' }}
+                                    </span>
+
+                                </td>
+
+
+                                <!-- Priority -->
+                                <td>
+
+                                    <span class="badge
+                                        {% if tc.priority == 'Critical' %}
+                                            badge-critical
+                                        {% elif tc.priority == 'High' %}
+                                            badge-high
+                                        {% elif tc.priority == 'Medium' %}
+                                            badge-medium
+                                        {% else %}
+                                            badge-low
+                                        {% endif %}">
+
+                                        {{ tc.priority }}
+
+                                    </span>
+
+                                </td>
+
+
+                                <!-- Status -->
+                                <td>
+
+                                    <span class="badge
+                                        {% if tc.status == 'Passed' %}badge-pass
+                                        {% elif tc.status == 'Failed' %}badge-fail
+                                        {% elif tc.status == 'Blocked' %}badge-blocked
+                                        {% else %}badge-not-executed{% endif %}">
+                                        {% if tc.status == 'Passed' %}✓ PASSED
+                                        {% elif tc.status == 'Failed' %}✕ FAILED
+                                        {% elif tc.status == 'Blocked' %}⚠ BLOCKED
+                                        {% else %}⏳ NOT EXECUTED{% endif %}
+                                    </span>
+
+                                </td>
+
+
+                                <!-- Actions -->
+                                <td class="text-end pe-3">
+
+                                    <div class="btn-group btn-group-sm">
+
+                                        <!-- ADMIN + TESTER CAN RUN -->
+                                        <a href="{{ url_for(
+                                            'routes.execute_testcase',
+                                            tc_id=tc.id
+                                        ) }}"
+                                           class="btn btn-outline-success"
+                                           title="Execute Test">
+
+                                            <i class="bi bi-play-fill"></i>
+                                            Run
+
+                                        </a>
+
+
+                                        <!-- ADMIN ONLY -->
+                                        {% if current_user.role == 'QA Manager' %}
+
+                                        <a href="{{ url_for(
+                                            'routes.edit_testcase',
+                                            tc_id=tc.id
+                                        ) }}"
+                                           class="btn btn-outline-secondary"
+                                           title="Edit">
+
+                                            <i class="bi bi-pencil"></i>
+
+                                        </a>
+
+
+                                        <form method="POST"
+                                              action="{{ url_for(
+                                                  'routes.delete_testcase',
+                                                  tc_id=tc.id
+                                              ) }}"
+                                              class="d-inline"
+                                              onsubmit="return confirm(
+                                                  'Are you sure you want to delete test case {{ tc.test_id_code }}?'
+                                              );">
+
+                                            <button type="submit"
+                                                    class="btn btn-outline-danger"
+                                                    title="Delete">
+
+                                                <i class="bi bi-trash"></i>
+
+                                            </button>
+
+                                        </form>
+
+                                        {% endif %}
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+
+                            {% else %}
+
+                            <!-- NO TEST CASES -->
+                            <tr>
+
+                                <td colspan="6"
+                                    class="text-center py-5 text-muted">
+
+                                    <i class="bi bi-card-checklist fs-1 text-secondary d-block mb-2"></i>
+
+                                    <div class="fw-semibold">
+                                        No test cases created for this project yet.
+                                    </div>
+
+                                    {% if current_user.role == 'QA Manager' %}
+                                    <small>
+                                        Use "Add Test Case" above to create one.
+                                    </small>
+                                    {% endif %}
+
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+
+            <!-- ================================================= -->
+            <!-- BUGS & DEFECTS TAB -->
+            <!-- ================================================= -->
+
+            <div class="tab-pane fade"
+                 id="bugs">
+
+                <div class="d-flex justify-content-between align-items-center p-3 border-bottom">
+
+                    <h6 class="fw-bold mb-0">
+                        BUGS & DEFECTS
+                    </h6>
+
+                </div>
+
+
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle mb-0">
+
+                        <thead class="table-light">
+
+                            <tr>
+                                <th>Bug ID</th>
+                                <th>Title</th>
+                                <th>Severity</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+                            {% for bug in bugs %}
+
+                            <tr>
+
+                                <!-- Bug ID -->
+                                <td>
+
+                                    <span class="fw-bold text-danger">
+                                        {{ bug.bug_code }}
+                                    </span>
+
+                                </td>
+
+
+                                <!-- Bug Title -->
+                                <td>
+
+                                    <div class="fw-semibold">
+                                        {{ bug.title }}
+                                    </div>
+
+                                    {% if bug.description %}
+                                    <small class="text-muted">
+                                        {{ bug.description }}
+                                    </small>
+                                    {% endif %}
+
+                                </td>
+
+
+                                <!-- Severity -->
+                                <td>
+
+                                    <span class="badge
+                                        {% if bug.severity == 'Critical' %}
+                                            bg-danger
+                                        {% elif bug.severity == 'High' %}
+                                            bg-danger
+                                        {% elif bug.severity == 'Medium' %}
+                                            bg-warning text-dark
+                                        {% else %}
+                                            bg-info text-dark
+                                        {% endif %}">
+
+                                        {{ bug.severity }}
+
+                                    </span>
+
+                                </td>
+
+
+                                <!-- Bug Status -->
+                                <td>
+
+                                    <span class="badge bg-secondary">
+                                        {{ bug.status }}
+                                    </span>
+
+                                </td>
+
+
+                                <!-- Bug Actions -->
+                                <td>
+
+                                    {% if bug.bug_id %}
+
+                                    <a href="{{ url_for(
+                                        'routes.bug_details',
+                                        bug_id=bug.bug_id
+                                    ) }}"
+                                       class="btn btn-sm btn-outline-primary">
+
+                                        View
+
+                                    </a>
+
+                                    {% endif %}
+
+                                </td>
+
+                            </tr>
+
+
+                            {% else %}
+
+                            <!-- NO BUGS -->
+                            <tr>
+
+                                <td colspan="5"
+                                    class="text-center py-5 text-muted">
+
+                                    <i class="bi bi-bug fs-1 text-secondary d-block mb-2"></i>
+
+                                    <div class="fw-semibold">
+                                        No bugs or defects reported for this project.
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

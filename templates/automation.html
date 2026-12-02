@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block title %}Automation Testing | QA Dashboard{% endblock %}
+{% block page_header %}Selenium Automated Testing Console{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold mb-1"><i class="bi bi-robot text-primary me-2"></i>Automated Testing Suite</h4>
+        <p class="text-muted mb-0">Execute real-time Selenium WebDriver browser tests against configured application endpoints.</p>
+    </div>
+</div>
+
+<!-- Automation KPI Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md col-6">
+        <div class="card p-3 border-0 shadow-sm border-start border-4 border-primary rounded-3 h-100">
+            <span class="text-muted fs-7 text-uppercase fw-semibold mb-1">Automated Tests</span>
+            <h3 class="fw-bold mb-0 text-dark">{{ total_auto }}</h3>
+        </div>
+    </div>
+    <div class="col-md col-6">
+        <div class="card p-3 border-0 shadow-sm border-start border-4 border-success rounded-3 h-100">
+            <span class="text-muted fs-7 text-uppercase fw-semibold mb-1">Passed</span>
+            <h3 class="fw-bold mb-0 text-success">{{ passed_auto }}</h3>
+        </div>
+    </div>
+    <div class="col-md col-6">
+        <div class="card p-3 border-0 shadow-sm border-start border-4 border-danger rounded-3 h-100">
+            <span class="text-muted fs-7 text-uppercase fw-semibold mb-1">Failed</span>
+            <h3 class="fw-bold mb-0 text-danger">{{ failed_auto }}</h3>
+        </div>
+    </div>
+    <div class="col-md col-6">
+        <div class="card p-3 border-0 shadow-sm border-start border-4 border-warning rounded-3 h-100">
+            <span class="text-muted fs-7 text-uppercase fw-semibold mb-1">Not Executed</span>
+            <h3 class="fw-bold mb-0 text-warning">{{ pending_auto }}</h3>
+        </div>
+    </div>
+    <div class="col-md col-6">
+        <div class="card p-3 border-0 shadow-sm border-start border-4 border-info rounded-3 h-100">
+            <span class="text-muted fs-7 text-uppercase fw-semibold mb-1">Avg Execution Time</span>
+            <h3 class="fw-bold mb-0 text-info">{{ avg_duration }}s</h3>
+        </div>
+    </div>
+</div>
+
+<!-- Automated Test Cases Table -->
+<div class="card shadow-sm border-0 rounded-3">
+    <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+        <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-play-circle text-primary me-2"></i>Selenium Test Scripts Directory</h6>
+        <span class="badge bg-primary-subtle text-primary border"><i class="bi bi-shield-check me-1"></i>Offline-Safe Local Target Engine</span>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th style="min-width:90px;">Test ID</th>
+                        <th style="min-width:180px;">Test Name</th>
+                        <th style="min-width:130px;">Execution Type</th>
+                        <th style="min-width:160px;">Target</th>
+                        <th style="min-width:100px;">Browser</th>
+                        <th style="min-width:160px;">Automation Script</th>
+                        <th style="min-width:130px;">Status</th>
+                        <th style="min-width:130px;">Last Execution</th>
+                        <th style="min-width:110px;">Execution Time</th>
+                        <th class="text-center" style="min-width:240px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for tc in auto_testcases %}
+                    <tr>
+                        <td><span class="fw-bold text-dark">{{ tc.test_id_code }}</span></td>
+                        <td>
+                            <div class="fw-bold text-dark">{{ tc.title }}</div>
+                            <small class="text-muted">{{ tc.module }}</small>
+                        </td>
+                        <td>
+                            <span class="badge bg-primary-subtle text-primary border"><i class="bi bi-robot me-1"></i>Automated</span>
+                        </td>
+                        <td class="text-nowrap">
+                            <a href="{{ tc.target_url or 'http://127.0.0.1:5000/demo-login' }}" target="_blank" class="text-decoration-none badge bg-light text-primary border fw-semibold py-1 px-2 text-nowrap" title="{{ tc.target_url or 'http://127.0.0.1:5000/demo-login' }}">
+                                <i class="bi bi-box-arrow-up-right me-1"></i>Demo Login Portal 🔗
+                            </a>
+                        </td>
+                        <td>
+                            <span class="badge bg-secondary"><i class="bi bi-browser-chrome me-1"></i>{{ tc.browser or 'Chrome' }}</span>
+                        </td>
+                        <td>
+                            <span class="badge bg-light text-dark border"><i class="bi bi-file-code me-1"></i>{{ tc.automation_script or 'Valid Login Test' }}</span>
+                        </td>
+                        <td>
+                            <span class="badge 
+                                {% if tc.status == 'Passed' %}badge-pass
+                                {% elif tc.status == 'Failed' %}badge-fail
+                                {% elif tc.status == 'Blocked' %}badge-blocked
+                                {% else %}badge-not-executed{% endif %}">
+                                {% if tc.status == 'Passed' %}<i class="bi bi-check-circle-fill me-1"></i>✓ PASSED
+                                {% elif tc.status == 'Failed' %}<i class="bi bi-x-circle-fill me-1"></i>✕ FAILED
+                                {% elif tc.status == 'Blocked' %}<i class="bi bi-slash-circle-fill me-1"></i>⚠ BLOCKED
+                                {% else %}<i class="bi bi-clock-history me-1"></i>⏳ NOT EXECUTED{% endif %}
+                            </span>
+                        </td>
+                        <td>
+                            {% if tc.executions %}
+                                <small class="text-muted">{{ tc.executions[-1].execution_date.strftime('%Y-%m-%d %H:%M') }}</small>
+                            {% else %}
+                                <small class="text-muted">-</small>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if tc.executions and tc.executions[-1].execution_duration %}
+                                <span class="badge bg-light text-dark border">{{ tc.executions[-1].execution_duration }}s</span>
+                            {% else %}
+                                <small class="text-muted">-</small>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            <div class="d-inline-flex gap-1 align-items-center text-nowrap">
+                                <form method="POST" action="{{ url_for('routes.execute_automated_testcase', tc_id=tc.id) }}" class="d-inline" onsubmit="const btn = this.querySelector('button'); btn.disabled = true; btn.innerHTML = '<span class=\'spinner-border spinner-border-sm me-1\' role=\'status\' aria-hidden=\'true\'></span> Running Selenium Test...';">
+                                    <button type="submit" class="btn btn-sm btn-primary shadow-sm fw-bold px-3">
+                                        <i class="bi bi-play-fill me-1"></i> Run Automated Test
+                                    </button>
+                                </form>
+                                <a href="{{ url_for('routes.execute_testcase', tc_id=tc.id) }}" class="btn btn-sm btn-outline-secondary px-3">
+                                    Details
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="10" class="text-center py-5 text-muted">
+                            <i class="bi bi-robot fs-1 text-secondary mb-2"></i>
+                            <p class="mb-0">No automated test cases configured. Create one in Test Case Management!</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+

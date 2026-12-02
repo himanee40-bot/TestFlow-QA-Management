@@ -1,0 +1,242 @@
+{% extends "base.html" %}
+
+{% block title %}Execute {{ testcase.test_id_code }} | QA Dashboard{% endblock %}
+{% block page_header %}Test Execution Console — {{ testcase.test_id_code }}{% endblock %}
+
+{% block content %}
+<div class="mb-3 d-flex justify-content-between align-items-center">
+    <a href="{{ url_for('routes.testcases') }}" class="text-decoration-none text-muted fs-7">
+        <i class="bi bi-arrow-left me-1"></i> Back to Test Cases
+    </a>
+    <div>
+        {% if testcase.execution_type == 'Automated' %}
+        <span class="badge bg-primary-subtle text-primary border px-3 py-2 fs-6 me-2"><i class="bi bi-robot me-1"></i>Automated (Selenium)</span>
+        {% else %}
+        <span class="badge bg-light text-dark border px-3 py-2 fs-6 me-2"><i class="bi bi-hand-index me-1"></i>Manual</span>
+        {% endif %}
+        <span class="badge 
+            {% if testcase.status == 'Passed' %}badge-pass
+            {% elif testcase.status == 'Failed' %}badge-fail
+            {% elif testcase.status == 'Blocked' %}badge-blocked
+            {% else %}badge-not-executed{% endif %} px-3 py-2 fs-6">
+            {% if testcase.status == 'Passed' %}<i class="bi bi-check-circle-fill me-1"></i>✓ PASSED
+            {% elif testcase.status == 'Failed' %}<i class="bi bi-x-circle-fill me-1"></i>✕ FAILED
+            {% elif testcase.status == 'Blocked' %}<i class="bi bi-slash-circle-fill me-1"></i>⚠ BLOCKED
+            {% else %}<i class="bi bi-clock-history me-1"></i>⏳ NOT EXECUTED{% endif %}
+        </span>
+    </div>
+</div>
+
+<!-- FAIL -> Prompt Bug Creation Notification -->
+{% if prompt_bug %}
+<div class="alert alert-danger shadow border-danger p-4 mb-4 rounded-3">
+    <div class="d-flex align-items-start gap-3">
+        <i class="bi bi-exclamation-triangle-fill fs-1 text-danger"></i>
+        <div>
+            <h4 class="fw-bold alert-heading mb-1">Test Failed! Log Defect / Bug?</h4>
+            <p class="mb-3">Test Case <strong>{{ testcase.test_id_code }}</strong> ({{ testcase.execution_type }}) failed. Log a defect report pre-filled with failure data?</p>
+            <div class="d-flex gap-2">
+                <a href="{{ url_for('routes.new_bug', test_id=testcase.id, project_id=testcase.project_id) }}" class="btn btn-danger fw-bold shadow-sm">
+                    <i class="bi bi-bug-fill me-1"></i> Yes, Log Bug Now (Source: {{ testcase.execution_type }} Testing)
+                </a>
+                <a href="{{ url_for('routes.testcases') }}" class="btn btn-outline-secondary">
+                    Skip & Return to Test Cases
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="row g-4">
+    <!-- Left Column: Test Details -->
+    <div class="col-lg-7">
+        <div class="card shadow-sm border-0 rounded-3 mb-4">
+            <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-file-earmark-text text-primary me-2"></i>{{ testcase.title }}</h5>
+                <span class="badge bg-light text-dark border">{{ testcase.test_id_code }}</span>
+            </div>
+            <div class="card-body p-4">
+                <div class="mb-3">
+                    <span class="badge bg-light text-primary border me-2">{{ testcase.project.project_name }}</span>
+                    <span class="badge bg-light text-dark border me-2">Module: {{ testcase.module }}</span>
+                    <span class="badge 
+                        {% if testcase.priority == 'Critical' %}badge-critical
+                        {% elif testcase.priority == 'High' %}badge-high
+                        {% elif testcase.priority == 'Medium' %}badge-medium
+                        {% else %}badge-low{% endif %}">
+                        Priority: {{ testcase.priority }}
+                    </span>
+                </div>
+
+                {% if testcase.execution_type == 'Automated' %}
+                <div class="alert alert-primary border-primary p-3 mb-3">
+                    <h6 class="fw-bold mb-1"><i class="bi bi-robot me-1"></i> Selenium Automated Configuration</h6>
+                    <ul class="mb-0 fs-7 ps-3">
+                        <li><strong>Predefined Script:</strong> {{ testcase.automation_script or 'Valid Login Test' }}</li>
+                        <li><strong>Target Endpoint:</strong> <code class="text-break">{{ testcase.target_url or 'http://127.0.0.1:5000/demo-login' }}</code></li>
+                        <li><strong>Target Browser:</strong> {{ testcase.browser or 'Chrome' }}</li>
+                    </ul>
+                </div>
+                {% endif %}
+
+                <div class="mb-3">
+                    <h6 class="fw-semibold text-secondary fs-7 text-uppercase mb-1">Description</h6>
+                    <p class="text-dark mb-0">{{ testcase.description or 'None specified.' }}</p>
+                </div>
+
+                <div class="mb-3">
+                    <h6 class="fw-semibold text-secondary fs-7 text-uppercase mb-1">Preconditions</h6>
+                    <div class="bg-light p-2 rounded border fs-7 text-secondary">{{ testcase.preconditions or 'None' }}</div>
+                </div>
+
+                <div class="mb-3">
+                    <h6 class="fw-semibold text-secondary fs-7 text-uppercase mb-1">Test Execution Steps</h6>
+                    <div class="code-block mb-2">{{ testcase.test_steps }}</div>
+                </div>
+
+                <div class="mb-3">
+                    <h6 class="fw-semibold text-secondary fs-7 text-uppercase mb-1">Test Data</h6>
+                    <div class="bg-light p-2 rounded border fs-7 text-secondary">{{ testcase.test_data or 'N/A' }}</div>
+                </div>
+
+                <div class="mb-0">
+                    <h6 class="fw-semibold text-secondary fs-7 text-uppercase mb-1">Expected Result</h6>
+                    <div class="alert alert-success border-success mb-0 py-2 px-3 fs-7">
+                        <i class="bi bi-check2-circle me-1"></i> {{ testcase.expected_result }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Execution History Audit Trail -->
+        {% if history %}
+        <div class="card shadow-sm border-0 rounded-3">
+            <div class="card-header bg-white py-3 border-bottom">
+                <h6 class="fw-bold mb-0"><i class="bi bi-clock-history me-1"></i> Execution History Trail</h6>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Type</th>
+                                <th>Result</th>
+                                <th>Actual Result / Error</th>
+                                <th>Duration</th>
+                                <th>Tester</th>
+                                <th>Timestamp</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ex in history %}
+                            <tr>
+                                <td>
+                                    <span class="badge {% if ex.execution_type == 'Automated' %}bg-primary-subtle text-primary border{% else %}bg-light text-dark border{% endif %}">
+                                        {{ ex.execution_type }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge 
+                                        {% if ex.status == 'Passed' %}badge-pass
+                                        {% elif ex.status == 'Failed' %}badge-fail
+                                        {% elif ex.status == 'Blocked' %}badge-blocked
+                                        {% else %}badge-not-executed{% endif %}">
+                                        {% if ex.status == 'Passed' %}✓ PASSED
+                                        {% elif ex.status == 'Failed' %}✕ FAILED
+                                        {% elif ex.status == 'Blocked' %}⚠ BLOCKED
+                                        {% else %}⏳ NOT EXECUTED{% endif %}
+                                    </span>
+                                </td>
+                                <td>
+                                    <small class="d-block fw-semibold text-dark">{{ ex.actual_result or '' }}</small>
+                                    {% if ex.error_message %}
+                                    <small class="text-danger d-block fs-7"><i class="bi bi-bug me-1"></i>{{ ex.error_message }}</small>
+                                    {% endif %}
+                                </td>
+                                <td class="fs-7">
+                                    {% if ex.execution_duration %}
+                                    <span class="badge bg-light text-dark border">{{ ex.execution_duration }}s</span>
+                                    {% else %}
+                                    -
+                                    {% endif %}
+                                </td>
+                                <td class="fs-7"><i class="bi bi-person me-1"></i>{{ ex.executor.username }}</td>
+                                <td class="fs-7 text-muted">{{ ex.execution_date.strftime('%Y-%m-%d %H:%M') }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Right Column: Execution Console -->
+    <div class="col-lg-5">
+        {% if testcase.execution_type == 'Automated' %}
+        <!-- Automated Execution Panel -->
+        <div class="card shadow-sm border-0 rounded-3 sticky-top" style="top: 80px;">
+            <div class="card-header bg-primary text-white py-3">
+                <h5 class="fw-bold mb-0"><i class="bi bi-robot me-2"></i>Run Selenium Automated Script</h5>
+            </div>
+            <div class="card-body p-4 text-center">
+                <p class="text-muted mb-4">Clicking the button below will launch a genuine Selenium WebDriver browser instance to execute predefined script <strong>"{{ testcase.automation_script or 'Valid Login Test' }}"</strong> against target endpoint <code class="text-break">{{ testcase.target_url or 'http://127.0.0.1:5000/demo-login' }}</code>.</p>
+
+                <form method="POST" action="{{ url_for('routes.execute_automated_testcase', tc_id=testcase.id) }}" onsubmit="const btn = this.querySelector('button'); btn.disabled = true; btn.innerHTML = '<span class=\'spinner-border spinner-border-sm me-2\' role=\'status\' aria-hidden=\'true\'></span> Launching Selenium Browser...';">
+                    <button type="submit" class="btn btn-primary btn-lg w-100 py-3 fw-bold shadow">
+                        <i class="bi bi-play-fill me-1"></i> Execute Selenium Automated Test
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% else %}
+        <!-- Manual Execution Panel -->
+        <div class="card shadow-sm border-0 rounded-3 sticky-top" style="top: 80px;">
+            <div class="card-header bg-dark text-white py-3">
+                <h5 class="fw-bold mb-0"><i class="bi bi-play-circle-fill text-warning me-2"></i>Record Manual Result</h5>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST" action="{{ url_for('routes.execute_testcase', tc_id=testcase.id) }}">
+                    <div class="mb-4">
+                        <label class="form-label fw-bold mb-2">Select Execution Outcome <span class="text-danger">*</span></label>
+                        <div class="d-grid gap-2">
+                            <input type="radio" class="btn-check" name="status" id="btn-pass" value="Passed" autocomplete="off" required>
+                            <label class="btn btn-outline-success text-start py-2 fw-semibold" for="btn-pass">
+                                <i class="bi bi-check-circle-fill me-2"></i> PASS — Test outcome matched expected result
+                            </label>
+
+                            <input type="radio" class="btn-check" name="status" id="btn-fail" value="Failed" autocomplete="off">
+                            <label class="btn btn-outline-danger text-start py-2 fw-semibold" for="btn-fail">
+                                <i class="bi bi-x-circle-fill me-2"></i> FAIL — Test output mismatched or threw error
+                            </label>
+
+                            <input type="radio" class="btn-check" name="status" id="btn-blocked" value="Blocked" autocomplete="off">
+                            <label class="btn btn-outline-warning text-dark text-start py-2 fw-semibold" for="btn-blocked">
+                                <i class="bi bi-slash-circle-fill me-2"></i> BLOCKED — Environment issue prevents testing
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="actual_result" class="form-label fw-semibold">Actual Result Observed</label>
+                        <textarea class="form-control" id="actual_result" name="actual_result" rows="3" placeholder="Enter actual system response or stack trace observed during testing...">{{ testcase.actual_result or '' }}</textarea>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="comments" class="form-label fw-semibold">Tester Comments & Notes</label>
+                        <textarea class="form-control" id="comments" name="comments" rows="2" placeholder="Optional notes..."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 py-2 fw-bold shadow-sm">
+                        <i class="bi bi-play-circle-fill me-1"></i> Execute Manual Test
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+

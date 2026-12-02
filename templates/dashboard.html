@@ -1,0 +1,366 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | QA Dashboard{% endblock %}
+{% block page_header %}QA Dashboard Overview{% endblock %}
+
+{% block content %}
+<!-- KPI Cards Grid -->
+<div class="row g-3 mb-4">
+    <!-- Total Projects -->
+    <div class="col-6 col-md-3 col-lg-2">
+        <div class="card kpi-card shadow-sm border-start border-4 border-primary">
+            <div class="card-body d-flex align-items-center justify-content-between p-3">
+                <div>
+                    <span class="text-muted fw-semibold fs-7 text-uppercase">Projects</span>
+                    <h3 class="fw-bold mb-0 text-dark">{{ total_projects }}</h3>
+                </div>
+                <div class="kpi-icon bg-primary-subtle text-primary">
+                    <i class="bi bi-folder2-open"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Total Test Cases -->
+    <div class="col-6 col-md-3 col-lg-2">
+        <div class="card kpi-card shadow-sm border-start border-4 border-dark">
+            <div class="card-body d-flex align-items-center justify-content-between p-3">
+                <div>
+                    <span class="text-muted fw-semibold fs-7 text-uppercase">Total Tests</span>
+                    <h3 class="fw-bold mb-0 text-dark">{{ total_test_cases }}</h3>
+                </div>
+                <div class="kpi-icon bg-dark-subtle text-dark">
+                    <i class="bi bi-card-checklist"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Manual Test Cases -->
+    <div class="col-6 col-md-3 col-lg-2">
+        <div class="card kpi-card shadow-sm border-start border-4 border-secondary">
+            <div class="card-body d-flex align-items-center justify-content-between p-3">
+                <div>
+                    <span class="text-muted fw-semibold fs-7 text-uppercase">Manual Tests</span>
+                    <h3 class="fw-bold mb-0 text-dark">{{ manual_test_cases }}</h3>
+                </div>
+                <div class="kpi-icon bg-secondary-subtle text-dark">
+                    <i class="bi bi-hand-index"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Automated Test Cases -->
+    <div class="col-6 col-md-3 col-lg-2">
+        <div class="card kpi-card shadow-sm border-start border-4 border-info">
+            <div class="card-body d-flex align-items-center justify-content-between p-3">
+                <div>
+                    <span class="text-muted fw-semibold fs-7 text-uppercase">Automated</span>
+                    <h3 class="fw-bold mb-0 text-info">{{ auto_test_cases }}</h3>
+                </div>
+                <div class="kpi-icon bg-info-subtle text-info">
+                    <i class="bi bi-robot"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Passed Tests -->
+    <div class="col-6 col-md-3 col-lg-2">
+        <div class="card kpi-card shadow-sm border-start border-4 border-success">
+            <div class="card-body d-flex align-items-center justify-content-between p-3">
+                <div>
+                    <span class="text-muted fw-semibold fs-7 text-uppercase">Passed</span>
+                    <h3 class="fw-bold mb-0 text-success">{{ passed_tests }}</h3>
+                </div>
+                <div class="kpi-icon bg-success-subtle text-success">
+                    <i class="bi bi-check-circle-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Failed Tests -->
+    <div class="col-6 col-md-3 col-lg-2">
+        <div class="card kpi-card shadow-sm border-start border-4 border-danger">
+            <div class="card-body d-flex align-items-center justify-content-between p-3">
+                <div>
+                    <span class="text-muted fw-semibold fs-7 text-uppercase">Failed</span>
+                    <h3 class="fw-bold mb-0 text-danger">{{ failed_tests }}</h3>
+                </div>
+                <div class="kpi-icon bg-danger-subtle text-danger">
+                    <i class="bi bi-x-circle-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Blocked Tests -->
+    <div class="col-6 col-md-3 col-lg-2">
+        <div class="card kpi-card shadow-sm border-start border-4 border-warning">
+            <div class="card-body d-flex align-items-center justify-content-between p-3">
+                <div>
+                    <span class="text-muted fw-semibold fs-7 text-uppercase">Blocked</span>
+                    <h3 class="fw-bold mb-0 text-warning">{{ blocked_tests }}</h3>
+                </div>
+                <div class="kpi-icon bg-warning-subtle text-warning">
+                    <i class="bi bi-slash-circle-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Not Executed -->
+    <div class="col-6 col-md-3 col-lg-2">
+        <div class="card kpi-card shadow-sm border-start border-4 border-secondary">
+            <div class="card-body d-flex align-items-center justify-content-between p-3">
+                <div>
+                    <span class="text-muted fw-semibold fs-7 text-uppercase">Not Executed</span>
+                    <h3 class="fw-bold mb-0 text-secondary">{{ pending_tests }}</h3>
+                </div>
+                <div class="kpi-icon bg-light text-secondary">
+                    <i class="bi bi-clock"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Total Bugs -->
+    <div class="col-6 col-md-3 col-lg-2">
+        <div class="card kpi-card shadow-sm border-start border-4 border-danger">
+            <div class="card-body d-flex align-items-center justify-content-between p-3">
+                <div>
+                    <span class="text-muted fw-semibold fs-7 text-uppercase">Total Bugs</span>
+                    <h3 class="fw-bold mb-0 text-danger">{{ total_bugs }}</h3>
+                </div>
+                <div class="kpi-icon bg-danger-subtle text-danger">
+                    <i class="bi bi-bug"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Open Bugs -->
+    <div class="col-6 col-md-3 col-lg-2">
+        <div class="card kpi-card shadow-sm border-start border-4 border-warning">
+            <div class="card-body d-flex align-items-center justify-content-between p-3">
+                <div>
+                    <span class="text-muted fw-semibold fs-7 text-uppercase">Open Bugs</span>
+                    <h3 class="fw-bold mb-0 text-warning">{{ open_bugs }}</h3>
+                </div>
+                <div class="kpi-icon bg-warning-subtle text-dark">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Resolved Bugs -->
+    <div class="col-6 col-md-3 col-lg-2">
+        <div class="card kpi-card shadow-sm border-start border-4 border-success">
+            <div class="card-body d-flex align-items-center justify-content-between p-3">
+                <div>
+                    <span class="text-muted fw-semibold fs-7 text-uppercase">Resolved Bugs</span>
+                    <h3 class="fw-bold mb-0 text-success">{{ resolved_bugs }}</h3>
+                </div>
+                <div class="kpi-icon bg-success-subtle text-success">
+                    <i class="bi bi-check-all"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Critical Bugs -->
+    <div class="col-6 col-md-3 col-lg-2">
+        <div class="card kpi-card shadow-sm border-start border-4 border-dark">
+            <div class="card-body d-flex align-items-center justify-content-between p-3">
+                <div>
+                    <span class="text-muted fw-semibold fs-7 text-uppercase">Critical Defects</span>
+                    <h3 class="fw-bold mb-0 text-dark">{{ critical_bugs }}</h3>
+                </div>
+                <div class="kpi-icon bg-dark-subtle text-dark">
+                    <i class="bi bi-exclamation-octagon-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Section -->
+<div class="row g-4 mb-4">
+    <!-- Chart 1: Pass vs Fail -->
+    <div class="col-lg-3 col-md-6">
+        <div class="card shadow-sm border-0 rounded-3 h-100">
+            <div class="card-header bg-white py-3 border-bottom">
+                <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-pie-chart text-primary me-2"></i>Pass vs Fail Status</h6>
+            </div>
+            <div class="card-body p-3 d-flex align-items-center justify-content-center">
+                <div style="max-width: 220px; width: 100%;">
+                    <canvas id="passFailChart" data-chart-values='{{ pass_fail_data|tojson }}'></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart 2: Manual vs Automated -->
+    <div class="col-lg-3 col-md-6">
+        <div class="card shadow-sm border-0 rounded-3 h-100">
+            <div class="card-header bg-white py-3 border-bottom">
+                <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-robot text-info me-2"></i>Manual vs Automated</h6>
+            </div>
+            <div class="card-body p-3 d-flex align-items-center justify-content-center">
+                <div style="max-width: 220px; width: 100%;">
+                    <canvas id="executionTypeChart" data-chart-values='{{ execution_type_data|tojson }}'></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart 3: Bug Severity -->
+    <div class="col-lg-3 col-md-6">
+        <div class="card shadow-sm border-0 rounded-3 h-100">
+            <div class="card-header bg-white py-3 border-bottom">
+                <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-bar-chart text-danger me-2"></i>Bugs by Severity</h6>
+            </div>
+            <div class="card-body p-3 d-flex align-items-center justify-content-center">
+                <div class="w-100">
+                    <canvas id="bugSeverityChart" data-chart-values='{{ bug_severity_data|tojson }}'></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart 4: Testing Progress -->
+    <div class="col-lg-3 col-md-6">
+        <div class="card shadow-sm border-0 rounded-3 h-100">
+            <div class="card-header bg-white py-3 border-bottom">
+                <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-graph-up text-success me-2"></i>Testing Progress</h6>
+            </div>
+            <div class="card-body p-3 d-flex align-items-center justify-content-center">
+                <div class="w-100" style="height: 180px;">
+                    <canvas id="executionTrendChart" data-dates='{{ trend_dates|tojson }}' data-counts='{{ trend_counts|tojson }}'></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Main Content Grid -->
+<div class="row g-4">
+    <!-- Left Column: Recent Executions -->
+    <div class="col-lg-7">
+        <div class="card shadow-sm border-0 rounded-3">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center border-bottom">
+                <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-clock-history text-primary me-2"></i>Recent Test Executions</h6>
+                {% if current_user.role in ['QA Manager', 'Tester'] %}
+                <a href="{{ url_for('routes.execution_history') }}" class="btn btn-sm btn-outline-primary">View All History</a>
+                {% endif %}
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Test ID</th>
+                                <th>Type</th>
+                                <th>Result</th>
+                                <th>Executor</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ex in recent_executions %}
+                            <tr>
+                                <td>
+                                    <a href="{{ url_for('routes.execute_testcase', tc_id=ex.test_case.id) }}" class="fw-bold text-decoration-none">
+                                        {{ ex.test_case.test_id_code }}
+                                    </a>
+                                </td>
+                                <td>
+                                    <span class="badge {% if ex.execution_type == 'Automated' %}bg-primary-subtle text-primary border{% else %}bg-light text-dark border{% endif %}">
+                                        {{ ex.execution_type }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge 
+                                        {% if ex.status == 'Passed' %}badge-pass
+                                        {% elif ex.status == 'Failed' %}badge-fail
+                                        {% elif ex.status == 'Blocked' %}badge-blocked
+                                        {% else %}badge-not-executed{% endif %}">
+                                        {% if ex.status == 'Passed' %}✓ PASSED
+                                        {% elif ex.status == 'Failed' %}✕ FAILED
+                                        {% elif ex.status == 'Blocked' %}⚠ BLOCKED
+                                        {% else %}⏳ NOT EXECUTED{% endif %}
+                                    </span>
+                                </td>
+                                <td><i class="bi bi-person me-1"></i>{{ ex.executor.username }}</td>
+                                <td class="text-muted fs-7">{{ ex.execution_date.strftime('%Y-%m-%d %H:%M') }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center py-4 text-muted">No recent test executions logged.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Active Defects -->
+    <div class="col-lg-5">
+        <div class="card shadow-sm border-0 rounded-3">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center border-bottom">
+                <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-bug text-danger me-2"></i>Active Defects & Bugs</h6>
+                {% if current_user.role in ['QA Manager', 'Tester'] %}
+                <a href="{{ url_for('routes.bugs') }}" class="btn btn-sm btn-outline-danger">View All Bugs</a>
+                {% elif current_user.role == 'Bug Fixer' %}
+                <a href="{{ url_for('routes.bug_fixer_dashboard') }}" class="btn btn-sm btn-outline-danger">View My Queue</a>
+                {% endif %}
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Bug ID</th>
+                                <th>Title</th>
+                                <th>Severity</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for b in recent_bugs %}
+                            <tr>
+                                <td>
+                                    <a href="{{ url_for('routes.bug_details', bug_id=b.bug_id) }}" class="fw-bold text-decoration-none text-danger">
+                                        {{ b.bug_code }}
+                                    </a>
+                                </td>
+                                <td class="text-truncate" style="max-width: 140px;" title="{{ b.title }}">{{ b.title }}</td>
+                                <td>
+                                    <span class="badge 
+                                        {% if b.severity == 'Critical' %}badge-critical
+                                        {% elif b.severity == 'High' %}badge-high
+                                        {% elif b.severity == 'Medium' %}badge-medium
+                                        {% else %}badge-low{% endif %}">
+                                        {{ b.severity }}
+                                    </span>
+                                </td>
+                                <td><span class="badge bg-secondary">{{ b.status }}</span></td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center py-4 text-muted">No bugs recorded.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

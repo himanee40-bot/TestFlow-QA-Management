@@ -1,0 +1,336 @@
+{% extends "base.html" %}
+
+{% block title %}BUG-{{ bug.bug_code }} | QA Dashboard{% endblock %}
+{% block page_header %}Defect Details: {{ bug.bug_code }}{% endblock %}
+
+{% block content %}
+
+<div class="mb-3">
+    <a href="{{ url_for('routes.bugs') }}" class="text-decoration-none text-muted">
+        <i class="bi bi-arrow-left me-1"></i> Back to Bugs
+    </a>
+</div>
+
+<div class="row g-4">
+
+    <!-- =========================
+         BUG INFORMATION
+         ========================= -->
+    <div class="col-lg-8">
+
+        <div class="card shadow-sm border-0 rounded-3 h-100">
+
+            <div class="card-header bg-white py-3">
+                <div class="d-flex justify-content-between align-items-center gap-2">
+
+                    <h4 class="fw-bold text-danger mb-0">
+                        <i class="bi bi-bug-fill me-2"></i>
+                        {{ bug.title }}
+                    </h4>
+
+                    <span class="badge bg-light text-dark border">
+                        {{ bug.bug_code }}
+                    </span>
+
+                </div>
+            </div>
+
+            <div class="card-body p-4">
+
+                <!-- Project / Severity / Priority -->
+                <div class="d-flex flex-wrap gap-2 mb-4">
+
+                    <span class="badge bg-light text-primary border">
+                        <i class="bi bi-folder me-1"></i>
+                        Project:
+                        {{ bug.project.project_name if bug.project else 'N/A' }}
+                    </span>
+
+                    <span class="badge
+                        {% if bug.severity == 'Critical' %}badge-critical
+                        {% elif bug.severity == 'High' %}badge-high
+                        {% elif bug.severity == 'Medium' %}badge-medium
+                        {% else %}badge-low{% endif %}">
+                        Severity: {{ bug.severity }}
+                    </span>
+
+                    <span class="badge
+                        {% if bug.priority == 'Critical' %}badge-critical
+                        {% elif bug.priority == 'High' %}badge-high
+                        {% elif bug.priority == 'Medium' %}badge-medium
+                        {% else %}badge-low{% endif %}">
+                        Priority: {{ bug.priority }}
+                    </span>
+
+                </div>
+
+                <!-- Description -->
+                <div class="mb-4">
+                    <h6 class="fw-bold text-secondary text-uppercase">
+                        Description
+                    </h6>
+                    <p class="mb-0">
+                        {{ bug.description or 'No description provided.' }}
+                    </p>
+                </div>
+
+                <!-- Steps to Reproduce -->
+                <div class="mb-4">
+                    <h6 class="fw-bold text-secondary text-uppercase">
+                        Steps to Reproduce
+                    </h6>
+
+                    <div class="p-3 rounded-3"
+                         style="background:#0f172a;color:#38bdf8;white-space:pre-line;">
+                        {{ bug.steps_to_reproduce or 'No reproduction steps provided.' }}
+                    </div>
+                </div>
+
+                <div class="row g-3">
+
+                    <!-- Expected Result -->
+                    <div class="col-md-6">
+                        <h6 class="fw-bold text-secondary text-uppercase">
+                            Expected Result
+                        </h6>
+
+                        <div class="border rounded-3 p-3 bg-light">
+                            {{ bug.expected_result or 'Not specified.' }}
+                        </div>
+                    </div>
+
+                    <!-- Actual Result -->
+                    <div class="col-md-6">
+                        <h6 class="fw-bold text-secondary text-uppercase">
+                            Actual Result
+                        </h6>
+
+                        <div class="border border-danger rounded-3 p-3 bg-danger-subtle text-danger">
+                            {{ bug.actual_result or 'Not specified.' }}
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- =========================
+         BUG LIFECYCLE / ASSIGNMENT
+         ========================= -->
+    <div class="col-lg-4">
+
+        {% if can_manage_bug %}
+
+        <!-- ADMIN / BUG FIXER: EDITABLE PANEL -->
+        <div class="card shadow-sm border-0 rounded-3">
+
+            <div class="card-header bg-dark text-white py-3">
+                <h5 class="mb-0 fw-bold">
+                    <i class="bi bi-arrow-repeat me-2"></i>
+                    Lifecycle & Assignment Panel
+                </h5>
+            </div>
+
+            <div class="card-body p-4">
+
+                <form method="POST"
+                      action="{{ url_for('routes.update_bug_status', bug_id=bug.bug_id) }}">
+
+                    <!-- Lifecycle Status -->
+                    <div class="mb-3">
+                        <label for="status" class="form-label fw-semibold">
+                            Update Lifecycle Status
+                        </label>
+
+                        <select id="status"
+                                name="status"
+                                class="form-select">
+
+                            {% for status in [
+                                'OPEN',
+                                'ASSIGNED',
+                                'IN PROGRESS',
+                                'FIXED',
+                                'RETEST',
+                                'CLOSED',
+                                'REOPENED'
+                            ] %}
+                                <option value="{{ status }}"
+                                    {% if bug.status == status %}selected{% endif %}>
+                                    {{ status }}
+                                </option>
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+
+                    <!-- Bug Fixer -->
+                    <div class="mb-3">
+                        <label for="assigned_to" class="form-label fw-semibold">
+                            Assign Bug Fixer / Developer
+                        </label>
+
+                        <select id="assigned_to"
+                                name="assigned_to"
+                                class="form-select">
+
+                            <option value="0">
+                                -- Unassigned --
+                            </option>
+
+                            {% for fixer in fixers %}
+                                <option value="{{ fixer.id }}"
+                                    {% if bug.assigned_to == fixer.id %}selected{% endif %}>
+                                    {{ fixer.username }}
+                                </option>
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+
+                    <!-- Resolution -->
+                    <div class="mb-3">
+                        <label for="resolution" class="form-label fw-semibold">
+                            Resolution Summary
+                        </label>
+
+                        <input type="text"
+                               id="resolution"
+                               name="resolution"
+                               class="form-control"
+                               value="{{ bug.resolution or '' }}"
+                               placeholder="e.g. Code fix merged in PR #42">
+                    </div>
+
+
+                    <!-- Fix Notes -->
+                    <div class="mb-3">
+                        <label for="fix_notes" class="form-label fw-semibold">
+                            Fix Description / Notes
+                        </label>
+
+                        <textarea id="fix_notes"
+                                  name="fix_notes"
+                                  class="form-control"
+                                  rows="4"
+                                  placeholder="Explain the root cause and how the defect was resolved...">{{ bug.fix_notes or '' }}</textarea>
+                    </div>
+
+
+                    <button type="submit"
+                            class="btn btn-primary w-100">
+                        <i class="bi bi-save me-1"></i>
+                        Update Bug Lifecycle State
+                    </button>
+
+                </form>
+
+            </div>
+        </div>
+
+        {% else %}
+
+        <!-- TESTER: READ-ONLY PANEL -->
+        <div class="card shadow-sm border-0 rounded-3">
+
+            <div class="card-header bg-dark text-white py-3">
+                <h5 class="mb-0 fw-bold">
+                    <i class="bi bi-lock-fill me-2"></i>
+                    Lifecycle & Assignment
+                </h5>
+            </div>
+
+            <div class="card-body p-4">
+
+                <div class="alert alert-secondary mb-3">
+                    <div class="d-flex align-items-start">
+
+                        <i class="bi bi-shield-lock-fill fs-4 me-2"></i>
+
+                        <div>
+                            <strong>Read-only access</strong>
+
+                            <div class="small mt-1">
+                                Bug lifecycle management is restricted to
+                                <strong>Bug Fixers</strong> and
+                                <strong>QA Managers</strong>.
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+
+                <!-- Current Status -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">
+                        Current Lifecycle Status
+                    </label>
+
+                    <div class="form-control bg-light">
+                        {{ bug.status }}
+                    </div>
+                </div>
+
+
+                <!-- Current Assignment -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">
+                        Assigned To
+                    </label>
+
+                    <div class="form-control bg-light">
+                        {% if bug.assignee %}
+                            <i class="bi bi-person me-1"></i>
+                            {{ bug.assignee.username }}
+                        {% else %}
+                            Unassigned
+                        {% endif %}
+                    </div>
+                </div>
+
+
+                <!-- Existing Resolution -->
+                {% if bug.resolution %}
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">
+                        Resolution Summary
+                    </label>
+
+                    <div class="form-control bg-light"
+                         style="height:auto;min-height:44px;">
+                        {{ bug.resolution }}
+                    </div>
+                </div>
+                {% endif %}
+
+
+                <!-- Existing Fix Notes -->
+                {% if bug.fix_notes %}
+                <div class="mb-0">
+                    <label class="form-label fw-semibold">
+                        Fix Description / Notes
+                    </label>
+
+                    <div class="border rounded-3 p-3 bg-light">
+                        {{ bug.fix_notes }}
+                    </div>
+                </div>
+                {% endif %}
+
+            </div>
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

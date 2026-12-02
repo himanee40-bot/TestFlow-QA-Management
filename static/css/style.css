@@ -1,0 +1,194 @@
+/* TestFlow - Custom QA Management System CSS */
+:root {
+    --tf-primary: #2563eb;
+    --tf-dark-sidebar: #0f172a;
+    --tf-sidebar-hover: #1e293b;
+    --tf-bg-light: #f8fafc;
+    --tf-card-border: #e2e8f0;
+}
+
+body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: var(--tf-bg-light);
+    color: #334155;
+    min-height: 100vh;
+}
+
+/* Sidebar Styling */
+#sidebar-wrapper {
+    min-height: 100vh;
+    width: 260px;
+    background-color: var(--tf-dark-sidebar);
+    transition: margin 0.25s ease-out;
+}
+
+.sidebar-heading {
+    padding: 1.25rem 1.5rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #f8fafc;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.sidebar-heading i {
+    color: #38bdf8;
+}
+
+.list-group-item-sidebar {
+    background-color: transparent;
+    color: #94a3b8;
+    border: none;
+    padding: 0.85rem 1.5rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    transition: all 0.2s ease;
+    text-decoration: none;
+}
+
+.list-group-item-sidebar:hover,
+.list-group-item-sidebar.active {
+    background-color: var(--tf-sidebar-hover);
+    color: #38bdf8;
+    border-left: 4px solid #38bdf8;
+}
+
+/* Top Navbar */
+.top-navbar {
+    background: #ffffff;
+    border-bottom: 1px solid var(--tf-card-border);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+/* KPI & Stat Cards */
+.kpi-card {
+    border: 1px solid var(--tf-card-border);
+    border-radius: 0.75rem;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    height: 100%;
+}
+
+.kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+}
+
+.kpi-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+    flex-shrink: 0;
+}
+
+/* Base Badge Enhancements */
+.badge {
+    padding: 0.4em 0.75em;
+    font-weight: 600;
+    font-size: 0.75rem;
+    letter-spacing: 0.3px;
+    border-radius: 0.375rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+/* Execution Status Badges */
+.badge-pass {
+    background-color: #10b981 !important;
+    color: #ffffff !important;
+}
+
+.badge-fail {
+    background-color: #ef4444 !important;
+    color: #ffffff !important;
+}
+
+.badge-blocked {
+    background-color: #f97316 !important;
+    color: #ffffff !important;
+}
+
+.badge-not-executed {
+    background-color: #64748b !important;
+    color: #ffffff !important;
+}
+
+.badge-running {
+    background-color: #0284c7 !important;
+    color: #ffffff !important;
+}
+
+/* Priority & Severity Badges */
+.badge-critical {
+    background-color: #991b1b !important;
+    color: #ffffff !important;
+}
+
+.badge-high {
+    background-color: #dc2626 !important;
+    color: #ffffff !important;
+}
+
+.badge-medium {
+    background-color: #d97706 !important;
+    color: #ffffff !important;
+}
+
+.badge-low {
+    background-color: #0284c7 !important;
+    color: #ffffff !important;
+}
+
+/* Tables */
+.table-custom {
+    border-radius: 0.5rem;
+    overflow: hidden;
+}
+
+.table thead th {
+    background-color: #f8fafc;
+    color: #475569;
+    font-weight: 600;
+    font-size: 0.75rem;
+    text-uppercase: uppercase;
+    letter-spacing: 0.5px;
+    padding: 0.75rem 1rem;
+    border-bottom: 2px solid #e2e8f0;
+}
+
+.table tbody td {
+    padding: 0.85rem 1rem;
+    vertical-align: middle;
+}
+
+.table-hover tbody tr:hover {
+    background-color: #f1f5f9;
+}
+
+/* Code & Pre Formatting */
+.code-block {
+    background-color: #0f172a;
+    color: #38bdf8;
+    padding: 0.75rem 1rem;
+    border-radius: 0.5rem;
+    font-family: 'Fira Code', 'Courier New', monospace;
+    font-size: 0.85rem;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+/* Utility Helpers */
+.text-break-all {
+    word-break: break-all;
+}
+
+.fs-7 {
+    font-size: 0.8125rem;
+}
+

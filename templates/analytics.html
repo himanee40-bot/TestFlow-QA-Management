@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics | QA Dashboard{% endblock %}
+{% block page_header %}Visual QA Analytics & Metrics (QA Manager Only){% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold mb-1">Testing & Quality Metrics Dashboard</h4>
+        <p class="text-muted mb-0">System-wide Chart.js visual analytics generated directly from SQLite database metrics.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Chart 1: Pass vs Fail Distribution (Doughnut) -->
+    <div class="col-lg-4">
+        <div class="card shadow-sm border-0 rounded-3 h-100">
+            <div class="card-header bg-white py-3 border-bottom">
+                <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-pie-chart text-primary me-2"></i>Execution Status Breakdown</h6>
+            </div>
+            <div class="card-body p-4 d-flex align-items-center justify-content-center">
+                <div style="max-width: 280px; width: 100%;">
+                    <canvas id="passFailChart" data-chart-values='{{ pass_fail_data|tojson }}'></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart 2: Manual vs Automated Breakdown (Doughnut) -->
+    <div class="col-lg-4">
+        <div class="card shadow-sm border-0 rounded-3 h-100">
+            <div class="card-header bg-white py-3 border-bottom">
+                <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-robot text-info me-2"></i>Manual vs Automated Tests</h6>
+            </div>
+            <div class="card-body p-4 d-flex align-items-center justify-content-center">
+                <div style="max-width: 280px; width: 100%;">
+                    <canvas id="executionTypeChart" data-chart-values='{{ execution_type_data|tojson }}'></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart 3: Bug Severity Distribution (Bar) -->
+    <div class="col-lg-4">
+        <div class="card shadow-sm border-0 rounded-3 h-100">
+            <div class="card-header bg-white py-3 border-bottom">
+                <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-bar-chart text-danger me-2"></i>Defects by Severity</h6>
+            </div>
+            <div class="card-body p-4 d-flex align-items-center justify-content-center">
+                <div class="w-100">
+                    <canvas id="bugSeverityChart" data-chart-values='{{ bug_severity_data|tojson }}'></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart 4: Execution Trend Line Chart -->
+    <div class="col-12">
+        <div class="card shadow-sm border-0 rounded-3">
+            <div class="card-header bg-white py-3 border-bottom">
+                <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-graph-up text-success me-2"></i>Testing Progress & Execution Activity Trend</h6>
+            </div>
+            <div class="card-body p-4">
+                <div style="height: 280px;">
+                    <canvas id="executionTrendChart" data-dates='{{ trend_dates|tojson }}' data-counts='{{ trend_counts|tojson }}'></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

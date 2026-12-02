@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+
+{% block title %}{% if testcase %}Edit Test Case {{ testcase.test_id_code }}{% else %}New Test Case{% endif %} | QA Dashboard{% endblock %}
+{% block page_header %}{% if testcase %}Edit Test Case {{ testcase.test_id_code }}{% else %}Create New Test Case{% endif %}{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{{ url_for('routes.testcases') }}" class="text-decoration-none text-muted fs-7">
+        <i class="bi bi-arrow-left me-1"></i> Back to Test Cases
+    </a>
+</div>
+
+<div class="card shadow-sm border-0 rounded-3">
+    <div class="card-body p-4">
+        <form method="POST" action="{% if testcase %}{{ url_for('routes.edit_testcase', tc_id=testcase.id) }}{% else %}{{ url_for('routes.new_testcase') }}{% endif %}">
+            <div class="row g-3">
+                <!-- Project Selection -->
+                <div class="col-md-6">
+                    <label for="project_id" class="form-label fw-semibold">Target Project <span class="text-danger">*</span></label>
+                    <select class="form-select" id="project_id" name="project_id" required>
+                        <option value="">Select Project...</option>
+                        {% for p in projects %}
+                        <option value="{{ p.project_id }}" {% if (testcase and testcase.project_id == p.project_id) or (selected_project == p.project_id) %}selected{% endif %}>
+                            {{ p.project_name }} ({{ p.formatted_id }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Custom Test ID -->
+                <div class="col-md-3">
+                    <label for="custom_test_id" class="form-label fw-semibold">Custom Test ID</label>
+                    <input type="text" class="form-control" id="custom_test_id" name="custom_test_id" value="{{ testcase.custom_test_id if testcase else '' }}" placeholder="e.g. TC001 (Optional)">
+                </div>
+
+                <!-- Priority -->
+                <div class="col-md-3">
+                    <label for="priority" class="form-label fw-semibold">Priority</label>
+                    <select class="form-select" id="priority" name="priority">
+                        <option value="Critical" {% if testcase and testcase.priority == 'Critical' %}selected{% endif %}>Critical</option>
+                        <option value="High" {% if testcase and testcase.priority == 'High' %}selected{% endif %}>High</option>
+                        <option value="Medium" {% if not testcase or testcase.priority == 'Medium' %}selected{% endif %}>Medium</option>
+                        <option value="Low" {% if testcase and testcase.priority == 'Low' %}selected{% endif %}>Low</option>
+                    </select>
+                </div>
+
+                <!-- Execution Type Toggle -->
+                <div class="col-md-4">
+                    <label for="execution_type" class="form-label fw-bold text-primary">Execution Type <span class="text-danger">*</span></label>
+                    <select class="form-select border-primary fw-bold" id="execution_type" name="execution_type" onchange="toggleAutomationFields()" required>
+                        <option value="Manual" {% if not testcase or testcase.execution_type == 'Manual' %}selected{% endif %}>Manual Testing</option>
+                        <option value="Automated" {% if testcase and testcase.execution_type == 'Automated' %}selected{% endif %}>Automated (Selenium WebDriver)</option>
+                    </select>
+                </div>
+
+                <!-- Assign Tester -->
+                <div class="col-md-4">
+                    <label for="assigned_to" class="form-label fw-semibold">Assign Tester</label>
+                    <select class="form-select" id="assigned_to" name="assigned_to">
+                        <option value="">-- Unassigned --</option>
+                        {% for t in testers %}
+                        <option value="{{ t.id }}" {% if testcase and testcase.assigned_to == t.id %}selected{% endif %}>{{ t.username }} (Tester)</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Module Name -->
+                <div class="col-md-4">
+                    <label for="module" class="form-label fw-semibold">Module / Feature Area</label>
+                    <input type="text" class="form-control" id="module" name="module" value="{{ testcase.module if testcase else 'General' }}" placeholder="e.g. Authentication, Cart" required>
+                </div>
+
+                <!-- Automated Configuration Fields (Visible when Execution Type == Automated) -->
+                <div id="automation-config-panel" class="col-12 bg-primary-subtle p-3 rounded-3 border border-primary my-2" style="display: none;">
+                    <h6 class="fw-bold text-primary mb-3"><i class="bi bi-robot me-1"></i>Selenium Automation Configuration</h6>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label for="automation_script" class="form-label fw-semibold">Predefined Selenium Script</label>
+                            <select class="form-select" id="automation_script" name="automation_script">
+                                <option value="Valid Login Test" {% if testcase and testcase.automation_script == 'Valid Login Test' %}selected{% endif %}>Valid Login Test (Selenium)</option>
+                                <option value="Invalid Login Test" {% if testcase and testcase.automation_script == 'Invalid Login Test' %}selected{% endif %}>Invalid Login Test (Selenium)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-5">
+                            <label for="target_url" class="form-label fw-semibold">Target Web Endpoint URL</label>
+                            <input type="url" class="form-control" id="target_url" name="target_url" value="{{ testcase.target_url if testcase else 'http://127.0.0.1:5000/demo-login' }}" placeholder="http://127.0.0.1:5000/demo-login">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="browser" class="form-label fw-semibold">Target Browser</label>
+                            <select class="form-select" id="browser" name="browser">
+                                <option value="Chrome" {% if not testcase or testcase.browser == 'Chrome' %}selected{% endif %}>Chrome</option>
+                                <option value="Edge" {% if testcase and testcase.browser == 'Edge' %}selected{% endif %}>Edge</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Title -->
+                <div class="col-12">
+                    <label for="title" class="form-label fw-semibold">Test Title <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="title" name="title" value="{{ testcase.title if testcase else '' }}" placeholder="e.g. Valid Member Login Test" required>
+                </div>
+
+                <!-- Description -->
+                <div class="col-12">
+                    <label for="description" class="form-label fw-semibold">Description / Objective</label>
+                    <textarea class="form-control" id="description" name="description" rows="2" placeholder="Describe the intent of this test scenario...">{{ testcase.description if testcase else '' }}</textarea>
+                </div>
+
+                <!-- Preconditions -->
+                <div class="col-md-6">
+                    <label for="preconditions" class="form-label fw-semibold">Preconditions</label>
+                    <textarea class="form-control" id="preconditions" name="preconditions" rows="3" placeholder="e.g. User registered in database; Target URL accessible.">{{ testcase.preconditions if testcase else '' }}</textarea>
+                </div>
+
+                <!-- Test Data -->
+                <div class="col-md-6">
+                    <label for="test_data" class="form-label fw-semibold">Test Data</label>
+                    <textarea class="form-control" id="test_data" name="test_data" rows="3" placeholder="e.g. Username: demouser, Password: demopass123">{{ testcase.test_data if testcase else '' }}</textarea>
+                </div>
+
+                <!-- Test Steps -->
+                <div class="col-md-6">
+                    <label for="test_steps" class="form-label fw-semibold">Test Execution Steps <span class="text-danger">*</span></label>
+                    <textarea class="form-control" id="test_steps" name="test_steps" rows="4" placeholder="1. Open URL&#10;2. Enter credentials&#10;3. Click Login" required>{{ testcase.test_steps if testcase else '' }}</textarea>
+                </div>
+
+                <!-- Expected Result -->
+                <div class="col-md-6">
+                    <label for="expected_result" class="form-label fw-semibold">Expected Result <span class="text-danger">*</span></label>
+                    <textarea class="form-control" id="expected_result" name="expected_result" rows="4" placeholder="e.g. Dashboard loads with welcome banner." required>{{ testcase.expected_result if testcase else '' }}</textarea>
+                </div>
+
+                {% if testcase %}
+                <!-- Current Status (Edit Mode only) -->
+                <div class="col-md-6">
+                    <label for="status" class="form-label fw-semibold">Execution Status</label>
+                    <select class="form-select" id="status" name="status">
+                        <option value="Not Executed" {% if testcase.status == 'Not Executed' %}selected{% endif %}>Not Executed</option>
+                        <option value="Passed" {% if testcase.status == 'Passed' %}selected{% endif %}>Passed</option>
+                        <option value="Failed" {% if testcase.status == 'Failed' %}selected{% endif %}>Failed</option>
+                        <option value="Blocked" {% if testcase.status == 'Blocked' %}selected{% endif %}>Blocked</option>
+                    </select>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="mt-4 pt-3 border-top d-flex justify-content-end gap-2">
+                <a href="{{ url_for('routes.testcases') }}" class="btn btn-light">Cancel</a>
+                <button type="submit" class="btn btn-primary px-4 fw-semibold">
+                    <i class="bi bi-check-circle me-1"></i> Save Test Case
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function toggleAutomationFields() {
+    var type = document.getElementById('execution_type').value;
+    var panel = document.getElementById('automation-config-panel');
+    if (type === 'Automated') {
+        panel.style.display = 'block';
+    } else {
+        panel.style.display = 'none';
+    }
+}
+document.addEventListener('DOMContentLoaded', toggleAutomationFields);
+</script>
+{% endblock %}
