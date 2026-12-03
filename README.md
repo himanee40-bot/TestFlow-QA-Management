@@ -1,143 +1,185 @@
-# TestFlow — Web-Based Software Testing & Quality Assurance Management System
+# TestFlow – Web-Based Software Testing & Quality Assurance Management System
 
-TestFlow is a web application designed for software testing teams, QA automation engineers, and software engineering students. Built with **Python, Flask, SQLAlchemy, Bootstrap 5, and Chart.js**, TestFlow provides complete software testing lifecycle management: **Projects, Test Cases, Executions, Pass/Fail Metrics, Defect/Bug Tracking, Analytics, Reports, and PDF Exporting**.
+**TestFlow** is a web-based QA management application built to simplify and organize the software testing lifecycle. It provides a centralized platform for managing projects, test cases, test executions, defects, analytics, and quality reports.
 
----
+Developed using Python and Flask, TestFlow supports different user roles and helps QA teams manage testing activities from test case creation to defect resolution and reporting.
 
-## 🌟 Key Features
+## Key Features
 
-- **Role-Based Access Control (RBAC):**
-  - **QA Manager:** Full QA system governance, project CRUD, test case & automation management, user account management.
-  - **Tester:** Test case creation, execution logging, defect reporting.
-  - **Bug Fixer (Developer):** Dedicated "Assigned Bugs" workspace, status progression (`IN PROGRESS`, `FIXED`), fix notes.
-- **Project Management:** Project creation, tracking, status indicators (Active, On Hold, Completed).
-- **Test Case Management:** Rich test case creation, module tagging, preconditions, steps, test data, expected outcomes, priority levels (Critical, High, Medium, Low).
-- **Combinable Filters & Search:** Filter test cases simultaneously by Project, Priority, Status, and Module or keyword search.
-- **Test Execution Engine:** Interactive test execution console with real-time result logging (`PASS`, `FAIL`, `BLOCKED`) and execution history audit trail.
-- **Automated Bug Creation Prompt:** Failing a test automatically prompts the tester to log a bug pre-filled with test steps and error output.
-- **Defect Lifecycle Management:** Full bug state machine: `OPEN -> ASSIGNED -> IN PROGRESS -> FIXED -> RETEST -> CLOSED` (or `REOPENED`).
-- **Interactive Analytics:** Chart.js visual charts (Pass vs Fail doughnut chart, Bug Severity bar chart, Execution Trend line chart).
-- **PDF Report Generation:** One-click ReportLab PDF export with quality statements and audit tables.
+- **Role-Based Access Control (RBAC):** Separate access for QA Managers, Testers, and Bug Fixers.
+- **Project Management:** Create, update, and track projects with status indicators.
+- **Test Case Management:** Create and manage test cases with steps, preconditions, test data, expected results, and priorities.
+- **Search and Filters:** Filter test cases by project, priority, status, and module.
+- **Test Execution:** Record test results as PASS, FAIL, or BLOCKED, with execution history.
+- **Defect Management:** Create, assign, track, and update bugs through their lifecycle.
+- **Automated Bug Creation Prompt:** Failing a test prompts the tester to create a defect with relevant test context.
+- **Bug Fixing Workspace:** Provides developers with an assigned-bugs workspace and status updates.
+- **Interactive Analytics:** Visualize testing performance through charts for execution results, bug severity, and trends.
+- **PDF Reports:** Generate downloadable QA reports using ReportLab.
 
----
+## Technology Stack
 
-## 🔑 Demo Login Credentials
+| Category | Technologies |
+|---|---|
+| Programming Language | Python |
+| Backend Framework | Flask |
+| ORM / Database | Flask-SQLAlchemy, SQLite |
+| Frontend | HTML5, CSS3, JavaScript |
+| UI Framework | Bootstrap 5 |
+| Data Visualization | Chart.js |
+| PDF Generation | ReportLab |
+| Browser Automation | Selenium |
 
-The application comes pre-seeded with three demo accounts:
+## Application Screenshots
 
-| Role | Username | Password | Purpose / Access |
-|---|---|---|---|
-| **QA Manager** | `qa_manager` | `qa_manager123` | Full administrative & QA governance control, user management, project management |
-| **Tester** | `tester` | `tester123` | Test case creation, test execution, defect reporting |
-| **Bug Fixer** | `fixer` | `fixer123` | Developer workspace, resolving assigned defects |
+Screenshots will be added here to demonstrate the actual application interface and features.
 
----
+<!-- Add screenshots of the dashboard, projects, test cases, bug management, analytics, and reports here. -->
 
-## 🛠️ Technology Stack
+## Demo Login Credentials
 
-- **Backend:** Python 3.13, Flask 3.0.2, Werkzeug (Password Hashing)
-- **Database:** SQLite 3 with Flask-SQLAlchemy 3.1.1 ORM
-- **Frontend:** HTML5, CSS3, JavaScript (ES6+), Bootstrap 5.3.2, Bootstrap Icons
-- **Data Visualization:** Chart.js
-- **PDF Generation:** ReportLab 4.1.0
+The application includes sample accounts for exploring its role-based functionality.
 
----
+| Role | Username | Password |
+|---|---|---|
+| QA Manager | `qa_manager` | `qa_manager123` |
+| Tester | `tester` | `tester123` |
+| Bug Fixer | `fixer` | `fixer123` |
 
-## 🚀 Quick Start Guide
+**Note:** These are demonstration credentials for the seeded sample database. Do not use them for a production deployment.
 
-### 1. Clone or Download Repository
+## Installation and Setup
+
+### 1. Clone the repository
+
 ```bash
-cd quick-nobel
+git clone https://github.com/himanee40-bot/TestFlow-QA-Management.git
+cd TestFlow-QA-Management
 ```
 
-### 2. Create & Activate Virtual Environment
-```bash
-# Windows
-python -m venv venv
-venv\Scripts\activate
+### 2. Create a virtual environment
 
-# Linux / macOS
-python3 -m venv venv
-source venv/bin/activate
+**macOS / Linux**
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
 ```
 
-### 3. Install Dependencies
+**Windows**
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate
+```
+
+### 3. Install dependencies
+
 ```bash
 pip install -r requirements.txt
 ```
 
-### 4. Seed Database & Run Application
+### 4. Create your local configuration file
+
+Copy the example configuration:
+
+**macOS / Linux**
+
+```bash
+cp config.example.py config.py
+```
+
+**Windows**
+
+```bash
+copy config.example.py config.py
+```
+
+For a production deployment, configure your own secret key and database credentials through environment variables.
+
+### 5. Initialize sample data
+
 ```bash
 python seed.py
+```
+
+### 6. Run the application
+
+```bash
 python app.py
 ```
-Open your browser and navigate to: **`http://127.0.0.1:5000`**
 
----
+Open your browser and visit:
 
-## 📂 Folder Structure
+`http://127.0.0.1:5000`
 
-```
-TestFlow/
-├── app.py                  # Application factory, route registration & error handlers
-├── config.py               # Flask configuration & database path bindings
-├── database.py             # SQLAlchemy DB and LoginManager initialization
-├── models.py               # Data models (User, Project, TestCase, TestExecution, Bug)
-├── auth.py                 # Authentication blueprint & RBAC decorators
-├── routes.py               # Core application routes, views & PDF exporter
-├── seed.py                 # Database seeder script with demo accounts & sample data
-├── requirements.txt        # Pinned Python package dependencies
-├── README.md               # Complete project documentation
-├── templates/              # Jinja2 HTML templates
-│   ├── base.html           # Master layout with responsive sidebar
-│   ├── login.html          # Login view with quick-fill buttons
-│   ├── dashboard.html      # 8 KPI cards & activity feed
-│   ├── projects.html       # Projects listing & modal
-│   ├── project_details.html# Single project view & test suite tabs
-│   ├── testcases.html      # Test cases table & combinable filters
-│   ├── testcase_form.html  # Test case creation/edit form
-│   ├── execute.html        # Test execution console & fail-bug prompt
-│   ├── execution_history.html # Global audit trail of test runs
-│   ├── bugs.html           # Defect directory & severity filters
-│   ├── bug_details.html    # Defect details & lifecycle state transitions
-│   ├── bug_form.html       # Bug report form with pre-filled test context
-│   ├── bug_fixer.html      # Developer "Assigned Bugs" workspace
-│   ├── reports.html        # Summary metrics & PDF export trigger
-│   ├── analytics.html      # Chart.js visual charts
-│   ├── users.html          # Admin user management
-│   ├── 403.html            # Custom Forbidden error page
-│   ├── 404.html            # Custom Not Found error page
-│   └── 500.html            # Custom Server Error page
+## Project Structure
+
+```text
+TestFlow-QA-Management/
+│
+├── app.py
+├── auth.py
+├── config.example.py
+├── database.py
+├── models.py
+├── routes.py
+├── seed.py
+├── requirements.txt
+├── README.md
+│
+├── automation/
+│   └── scripts/
+│
+├── reports/
+│   └── generated/
+│
 ├── static/
-│   ├── css/style.css       # Custom QA dark/light design system & status badges
-│   └── js/dashboard.js     # Chart.js helper scripts
-└── database/
-    └── testflow.db         # SQLite database file
+│   ├── css/
+│   └── js/
+│
+└── templates/
+    ├── dashboard.html
+    ├── projects.html
+    ├── testcases.html
+    ├── execute.html
+    ├── bugs.html
+    ├── analytics.html
+    └── ...
 ```
 
----
-
-## 🔄 End-to-End QA Workflow Diagram
+## End-to-End QA Workflow
 
 ```mermaid
-graph TD
-    A[Admin creates Project] --> B[Tester adds Test Cases]
-    B --> C[Tester Executes Test Case]
-    C -->|Outcome: PASS| D[Dashboard Stats Update Live]
-    C -->|Outcome: FAIL| E[System Prompts Bug Creation]
-    E --> F[Bug Logged & Assigned to Bug Fixer]
-    F --> G[Bug Fixer updates status to IN PROGRESS / FIXED]
-    G --> H[Tester Retests & Verifies]
-    H -->|Verified| I[Bug Status: CLOSED]
-    H -->|Failed| J[Bug Status: REOPENED]
-    I --> K[Generate Summary Report & Export PDF]
+flowchart TD
+    A[QA Manager Creates Project] --> B[Tester Creates Test Cases]
+    B --> C[Tester Executes Test Cases]
+    C --> D{Execution Result}
+    D -->|PASS| E[Dashboard Metrics Updated]
+    D -->|FAIL| F[Bug Creation Prompt]
+    F --> G[Bug Logged and Assigned]
+    G --> H[Bug Fixer Updates Status]
+    H --> I[Tester Retests]
+    I --> J{Retest Result}
+    J -->|Passed| K[Bug Closed]
+    J -->|Failed| L[Bug Reopened]
+    K --> M[Generate QA Report]
+    L --> H
 ```
+
+## Future Enhancements
+
+- Excel/CSV import and export for test cases.
+- Expanded Selenium and Playwright automation integration.
+- CI/CD integration with GitHub Actions and Jenkins.
+- Email notifications for bug assignments and status updates.
+
+## Author
+
+**Himanee Nipurte**
+
+[GitHub Profile](https://github.com/himanee40-bot)
 
 ---
 
-## 🔮 Future Enhancements
-
-1. **Excel/CSV Import & Export:** Bulk import test cases from Excel files (`openpyxl`).
-2. **Automated Selenium / Playwright Integration:** Execute web UI automation scripts directly from TestFlow.
-3. **CI/CD Pipeline Webhooks:** Trigger automated test suite runs via GitHub Actions or Jenkins API webhooks.
-4. **Email Notifications:** Automatic SMTP alerts when a bug is assigned or reopened.
+*TestFlow – Simplifying software testing and quality assurance management.*
